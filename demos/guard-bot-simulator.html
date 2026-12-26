@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guard Bot — interactive preview | Chainlatch</title>
+<meta name="description" content="Interactive preview of Chainlatch Guard Bot: button captcha, link filtering, warnings and automatic mutes for Telegram crypto communities.">
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:'Space Grotesk';src:url('../assets/fonts/SpaceGrotesk.woff2') format('woff2');font-weight:300 700;font-display:swap}
+@font-face{font-family:'Inter';src:url('../assets/fonts/Inter.woff2') format('woff2');font-weight:100 900;font-display:swap}
+:root{--ink:#050a11;--panel:#0b1623;--line:rgba(148,190,205,.16);--text:#eaf3f6;--muted:#93a8b6;--mint:#3ef2c2;--cyan:#2cc7df;--red:#ff8a7d;--amber:#ffc46b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 75% 0%,rgba(23,126,148,.25),transparent 60%),#050a11;color:var(--text);font:15px/1.6 'Inter','Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;max-width:1120px;margin:0 auto;padding:22px 24px}
+.brand{display:flex;align-items:center;gap:10px;font:700 19px 'Space Grotesk',sans-serif;letter-spacing:-.03em}.brand img{width:36px;height:36px;border-radius:10px}.brand small{font:600 10px 'Inter';letter-spacing:.13em;text-transform:uppercase;color:var(--mint);margin-left:4px}
+.top-links{display:flex;gap:9px;align-items:center}.btn{display:inline-flex;align-items:center;gap:7px;border-radius:11px;padding:10px 15px;font-weight:600;font-size:13.5px;border:1px solid var(--line);color:#dcebf1;background:rgba(255,255,255,.03);transition:.2s}.btn:hover{border-color:rgba(62,242,194,.4);background:rgba(62,242,194,.08)}.btn.primary{background:linear-gradient(135deg,#8bffe0,#3ef2c2 45%,#22c9d8);color:#04131b;border:0}.btn.sm{padding:8px 12px;font-size:12.5px}
+.wrap{max-width:1120px;margin:0 auto;padding:10px 24px 60px}
+.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin:22px 0 26px;flex-wrap:wrap}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#a9e8db;background:rgba(62,242,194,.07);border:1px solid rgba(62,242,194,.2);border-radius:99px;padding:6px 12px;margin-bottom:13px}.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 3px rgba(62,242,194,.16)}
+h1{font:700 clamp(30px,4vw,46px)/1.06 'Space Grotesk',sans-serif;letter-spacing:-.04em;margin:0 0 12px}.intro p{color:#9db3c0;max-width:620px;margin:0;font-size:15px}
+.notice{font-size:11.5px;color:#86a0ae;border:1px dashed rgba(148,190,205,.25);border-radius:12px;padding:9px 12px;max-width:330px;background:rgba(255,255,255,.02);line-height:1.5}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+.chat-shell{background:linear-gradient(180deg,#0f1d2c,#09131f);border:1px solid rgba(148,190,205,.2);border-radius:22px;overflow:hidden;box-shadow:0 28px 70px rgba(0,0,0,.45)}
+.chat-top{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:rgba(7,17,28,.65)}
+.grp-ava{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#2a7dff,#7b5cf5);display:grid;place-items:center;font:700 14px 'Space Grotesk';color:#fff;flex-shrink:0}
+.grp-name{font-weight:600;font-size:14px;line-height:1.25}.grp-sub{font-size:11.5px;color:#7f98a8}
+.chat-top .status{margin-left:auto;font-size:11px;color:#8eeed9;border:1px solid rgba(62,242,194,.24);background:rgba(62,242,194,.07);padding:4px 9px;border-radius:99px;white-space:nowrap}
+.chat{height:590px;overflow-y:auto;padding:16px 16px 14px;background:radial-gradient(circle at 20% 0%,rgba(36,86,110,.26),transparent 50%),#07111b;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.chat::-webkit-scrollbar{width:8px}.chat::-webkit-scrollbar-thumb{background:rgba(148,190,205,.18);border-radius:99px}
+.day{align-self:center;font-size:10.5px;color:#8aa1b0;background:rgba(255,255,255,.05);padding:3px 11px;border-radius:99px}
+.svc{align-self:center;font-size:11.5px;color:#98aebb;background:rgba(255,255,255,.045);padding:4px 12px;border-radius:99px;max-width:95%;text-align:center}
+.msg{max-width:86%;border-radius:15px;padding:9px 12px 8px;font-size:13.3px;line-height:1.5;position:relative;animation:pop .28s ease both}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.msg .who{font-size:11px;font-weight:700;margin-bottom:2px}.msg .meta{display:block;text-align:right;font-size:9.5px;color:rgba(205,228,235,.48);margin-top:3px}
+.msg.in{align-self:flex-start;background:#102131;border:1px solid rgba(98,194,205,.16);border-bottom-left-radius:5px}.msg.in.bot .who{color:#7cebd3}.msg.in.alice .who{color:#8fc7ff}.msg.me{align-self:flex-end;background:linear-gradient(135deg,#1c6b64,#15545f);border-bottom-right-radius:5px;color:#eafffa}
+.msg.warn{align-self:flex-start;background:#2a1d18;border:1px solid rgba(255,163,102,.25);color:#ffe4cf;border-bottom-left-radius:5px}.msg.warn .who{color:#ffbd7a}
+.msg.muted{align-self:center;background:rgba(255,110,100,.1);border:1px solid rgba(255,120,110,.26);color:#ffc3bd;font-size:12px;border-radius:99px;padding:6px 13px;text-align:center}
+.msg.deleted{filter:grayscale(.5);opacity:.78}
+.msg.deleted .body{text-decoration:line-through;text-decoration-color:rgba(255,140,130,.85)}
+.del-note{font-size:10px;color:#ff9d93;margin-top:3px;text-decoration:none;display:inline-block}
+.captcha-btn{margin-top:9px;display:block;text-align:center;font-weight:600;font-size:12.5px;color:#a8ffe7;background:rgba(62,242,194,.13);border:1px solid rgba(62,242,194,.36);border-radius:9px;padding:8px 10px;cursor:pointer;transition:.2s;user-select:none}
+.captcha-btn:hover{background:rgba(62,242,194,.22)}.captcha-btn.done{background:rgba(62,242,194,.22);color:#e9fff9;cursor:default}
+.typing{align-self:flex-start;font-size:11.5px;color:#8ca5b4;padding:5px 11px;background:#0e1d2b;border-radius:99px}
+.hint{align-self:center;font-size:11px;color:#7e98a8;text-align:center;padding:2px 8px}
+.side{display:flex;flex-direction:column;gap:14px}
+.panel{background:linear-gradient(180deg,rgba(15,30,45,.85),rgba(9,19,30,.92));border:1px solid var(--line);border-radius:18px;padding:19px 19px 17px}
+.panel h2{font:600 16px 'Space Grotesk',sans-serif;margin:0 0 6px;letter-spacing:-.015em}.panel .lead{font-size:12.5px;color:#8fa7b6;margin:0 0 13px;line-height:1.55}
+.controls{display:flex;flex-direction:column;gap:8px}
+.ctrl{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#dbeaf0;border-radius:11px;padding:11px 13px;font-size:13px;font-weight:600;text-align:left;transition:.2s}
+.ctrl:hover:not(:disabled){border-color:rgba(62,242,194,.4);background:rgba(62,242,194,.07)}
+.ctrl:disabled{opacity:.42;cursor:not-allowed}.ctrl.primary{border-color:rgba(62,242,194,.35);background:rgba(62,242,194,.1);color:#b8ffec}.ctrl .k{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8da6b5;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+.steps{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+.sim-step{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:#8ea7b7;line-height:1.45;transition:color .25s}
+.sim-step .n{flex:0 0 22px;height:22px;border-radius:7px;border:1px solid var(--line);display:grid;place-items:center;font-size:10.5px;font-weight:700;color:#8dc9bf;background:rgba(255,255,255,.03);margin-top:1px}
+.sim-step.done{color:#cfe4ec}.sim-step.done .n{background:rgba(62,242,194,.18);border-color:rgba(62,242,194,.4);color:#a9ffe6}
+.sim-step.active{color:#f0fafc}.sim-step.active .n{border-color:rgba(62,242,194,.55);color:#a9ffe6;box-shadow:0 0 0 3px rgba(62,242,194,.08)}
+.note{font-size:11.5px;color:#7f98a8;line-height:1.55;margin:11px 0 0}
+.foot{max-width:1120px;margin:0 auto;padding:0 24px 34px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:#6d8898;font-size:11.5px}
+.foot a{color:#9cefd9}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.side{order:-1}.chat{height:520px}.notice{max-width:none}}
+@media(max-width:560px){.wrap{padding:6px 14px 40px}.top{padding:16px 14px}.top .btn:not(.primary){display:none}.msg{max-width:94%}.chat{padding:12px 10px}.foot{padding:0 14px 24px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html"><img src="../assets/logo.svg" alt="">chainlatch<small>studio</small></a>
+  <div class="top-links">
+    <a class="btn sm" href="../index.html">← Back to site</a>
+    <a class="btn primary sm" href="https://t.me/chainlatch?text=Hi%20Chainlatch%2C%20I%27d%20like%20a%20Guard%20Bot%20for%20my%20community." target="_blank" rel="noopener">Order this bot</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <div>
+      <div class="eyebrow"><i></i> Interactive product preview</div>
+      <h1>See Guard Bot handle a raid.</h1>
+      <p>A browser simulation of the real flow: new member → button captcha → link spam → warning → auto-mute. No Telegram account needed. The real demo bot is <a href="https://t.me/ChainlatchGuardDemoBot" target="_blank" rel="noopener" style="color:#9cefd9;border-bottom:1px solid rgba(156,239,217,.35)">@ChainlatchGuardDemoBot</a>.</p>
+    </div>
+    <div class="notice">This is a visual preview built with the same rules as the production code. Telegram UI styling is illustrative; it is not an official Telegram product.</div>
+  </div>
+
+  <div class="layout">
+    <section class="chat-shell" aria-label="Simulated Telegram chat">
+      <div class="chat-top">
+        <div class="grp-ava">CA</div>
+        <div><div class="grp-name">Crypto Alpha Lounge</div><div class="grp-sub">1,284 members · 312 online</div></div>
+        <span class="status">🛡 Guard Bot is admin</span>
+      </div>
+      <div class="chat" id="chat" aria-live="polite"></div>
+    </section>
+
+    <aside class="side">
+      <div class="panel">
+        <h2>Try the moderation flow</h2>
+        <p class="lead">Step through what happens when a new member joins and starts posting links.</p>
+        <div class="controls">
+          <button class="ctrl primary" id="btnVerify" disabled><span>1 · Tap “I'm human” in chat</span></button>
+          <button class="ctrl" id="btnSpam" disabled><span>2 · Alice posts a link</span><span class="k" id="spamCount">3 tries</span></button>
+          <button class="ctrl" id="btnMute" disabled><span>3 · Third strike → auto-mute</span></button>
+          <button class="ctrl" id="btnReset"><span>↺ Restart demo</span></button>
+        </div>
+        <p class="note">In production the bot checks every message automatically; here the buttons only trigger the simulated events.</p>
+      </div>
+      <div class="panel">
+        <h2>What the bot enforces</h2>
+        <div class="steps">
+          <div class="sim-step" id="step1"><span class="n">1</span><div><b>Captcha on join.</b> New members are muted and must tap “I'm human” within 2 minutes.</div></div>
+          <div class="sim-step" id="step2"><span class="n">2</span><div><b>Anti-link filter.</b> Links from non-admins are deleted instantly, even inside captions.</div></div>
+          <div class="sim-step" id="step3"><span class="n">3</span><div><b>3-strike system.</b> Each violation adds a warning inside a sliding 60-minute window.</div></div>
+          <div class="sim-step" id="step4"><span class="n">4</span><div><b>Auto-mute.</b> On strike 3 the member is muted for 60 minutes. Admins can /unmute anytime.</div></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+<footer class="foot"><span>Chainlatch Guard Bot — interactive preview. Source code, tests and setup docs are included in every delivery.</span><span><a href="https://t.me/chainlatch" target="_blank" rel="noopener">@chainlatch</a> · <a href="https://t.me/chainlatch_hq" target="_blank" rel="noopener">channel</a></span></footer>
+
+<script>
+(() => {
+  const chat = document.getElementById('chat');
+  const btnVerify = document.getElementById('btnVerify');
+  const btnSpam = document.getElementById('btnSpam');
+  const btnMute = document.getElementById('btnMute');
+  const btnReset = document.getElementById('btnReset');
+  const spamCount = document.getElementById('spamCount');
+  const steps = [1,2,3,4].map(i => document.getElementById('step' + i));
+  let state = {};
+
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const scroll = () => requestAnimationFrame(() => { chat.scrollTop = chat.scrollHeight; });
+  function add(html, cls = '') {
+    const el = document.createElement('div');
+    el.className = cls;
+    el.innerHTML = html;
+    chat.appendChild(el);
+    scroll();
+    return el;
+  }
+  function sys(text) { return add(`<span>${text}</span>`, 'svc'); }
+  function setStep(active) {
+    steps.forEach((el, i) => {
+      const n = i + 1;
+      el.classList.toggle('active', n === active);
+      el.classList.toggle('done', n < active || (active === 5));
+    });
+  }
+  function typing(text = 'Guard Bot is typing…') { return add(`<span>${esc(text)}</span>`, 'typing'); }
+  function reset() {
+    chat.innerHTML = '';
+    state = { verified: false, spam: 0, muted: false, busy: false };
+    btnVerify.disabled = true; btnSpam.disabled = true; btnMute.disabled = true;
+    spamCount.textContent = '3 tries';
+    setStep(1);
+    add(`<span>Today</span>`, 'day');
+    sys(`<b>Alice</b> joined the group`);
+    setTimeout(() => {
+      const el = add(
+        `<div class="who">🛡 Chainlatch Guard Bot</div>
+         <div class="body">🛡 <b>Alice</b>, quick check before you can chat.<br><br>Tap <b>I'm human</b> within 2 min to confirm you're a real person.</div>
+         <div class="captcha-btn" id="capBtn" role="button" tabindex="0">✅ I'm human</div>
+         <span class="meta">17:42</span>`, 'msg in bot');
+      const cap = el.querySelector('#capBtn');
+      cap.addEventListener('click', verify);
+      cap.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); verify(); } });
+      btnVerify.disabled = false;
+    }, 450);
+    scroll();
+  }
+  function verify() {
+    if (state.verified || state.busy) return;
+    state.busy = true;
+    const cap = document.getElementById('capBtn');
+    if (cap) { cap.textContent = '✅ Verified'; cap.classList.add('done'); cap.removeAttribute('role'); }
+    btnVerify.disabled = true;
+    setTimeout(() => {
+      add(`<div class="who">🛡 Chainlatch Guard Bot</div><div class="body">✅ <b>Alice</b> verified. Welcome to the community!</div><span class="meta">17:42</span>`, 'msg in bot');
+      setStep(2);
+      const hint = add(`<span>Alice can now chat. Try posting a link from the panel →</span>`, 'hint');
+      state.verified = true; state.busy = false;
+      btnSpam.disabled = false;
+    }, 550);
+  }
+  function spam() {
+    if (!state.verified || state.muted || state.busy) return;
+    state.busy = true;
+    btnSpam.disabled = true;
+    const msg = add(`<div class="who">Alice</div><div class="body">🚀 Free airdrop for early users — claim at <b>suspicious-airdrop.xyz</b></div><span class="meta">17:43</span>`, 'msg in alice');
+    state.spam += 1;
+    const n = state.spam;
+    spamCount.textContent = `${Math.max(0, 3 - n)} left`;
+    setTimeout(() => { msg.classList.add('deleted'); msg.insertAdjacentHTML('beforeend', `<div class="del-note">🗑 Deleted by Guard Bot</div>`); scroll(); }, 600);
+    const t = typing();
+    setTimeout(() => {
+      t.remove();
+      const warn = add(`<div class="who">⚠️ Chainlatch Guard Bot</div><div class="body">${esc('Alice')}, links are not allowed here. Warning <b>${n}/3</b>. <span class="meta">auto-deletes in 8s</span></div>`, 'msg warn');
+      scroll();
+      if (n === 1) setStep(3);
+      if (n >= 3) {
+        state.muted = true;
+        setStep(4);
+        setTimeout(() => {
+          add(`<span>🔇 <b>Alice</b> was muted for 1 hour (3/3 warnings)</span>`, 'msg muted');
+          btnSpam.disabled = true; btnMute.disabled = true;
+          setTimeout(() => setStep(5), 300);
+        }, 500);
+      } else {
+        btnSpam.disabled = false;
+      }
+      state.busy = false;
+    }, 600);
+  }
+  btnVerify.addEventListener('click', verify);
+  btnSpam.addEventListener('click', spam);
+  btnMute.addEventListener('click', () => { if (state.spam >= 2) { btnMute.disabled = true; spam(); } });
+  btnReset.addEventListener('click', reset);
+  reset();
+})();
+</script>
+</body>
+</html>
